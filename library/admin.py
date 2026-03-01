@@ -1,8 +1,5 @@
 from django.contrib import admin
-
-from library.models import Book, Loan, Student, Tag, Author
-
-
+from library.models import Book, Loan, Student, Tag, Author, Comment
 # Register your models here.
 #  ავტომატური იქნება
 # admin.site.register(Loan)
@@ -44,3 +41,21 @@ admin.site.register(Author)
 @admin.register(Tag)
 class TagAdmin(admin.ModelAdmin):
     search_fields = ('name', 'id')
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    # Что показываем в списке
+    list_display = ('user', 'book', 'created_at', 'short_text')
+
+    #  ФИЛЬТРАЦИЯ (по дате, пользователю и книге)
+    list_filter = ('created_at', 'user', 'book')
+
+    # Поиск по тексту комментария, имени юзера и названию книги
+    search_fields = ('text', 'user__username', 'book__title')
+
+    # Метод, чтобы длинные комментарии не ломали таблицу
+    def short_text(self, obj):
+        return obj.text[:50] + '...' if len(obj.text) > 50 else obj.text
+
+    short_text.short_description = 'კომენტარი'  # Название колонки (Комментарий)
