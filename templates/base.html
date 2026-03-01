@@ -1,0 +1,30 @@
+{% load static %}
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Document</title>
+
+    <link rel="stylesheet" href="{% static 'css/styles.css'  %}">
+
+</head>
+<body>
+<nav class="nav">
+    <a href="{% url 'book_list' %}">home</a>
+    <a href="{% url 'add_book' %}">axali cigni</a>
+    <a href="{% url 'add_author' %}">axali avtori</a>
+    <a href="{% url 'login' %}">Login</a>
+    <a href="{% url 'logout' %}">logout</a>
+
+    <a href="{% url 'register' %}">register</a>
+
+    <a href="{% url 'profile' %}">your profile</a>
+
+</nav>
+{% block content %} {% endblock %}
+</body>
+</html>

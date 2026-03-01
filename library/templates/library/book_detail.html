@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'book_list' %}">&larr; უკან წიგნებზე</a>
+
+<h1>{{ book.title }}</h1>
+
+{% if book.cover %}
+    <img src="{{ book.cover.url }}" alt="{{ book.title }}" class="book-cover">
+{% endif %}
+
+<div class="mb-20">
+    <p><strong>ავტორი:</strong> {{ book.author.name }}</p>
+    <p><strong>გამოცემის წელი:</strong> {{ book.published_year|default:"უცნობი" }}</p>
+    <p>
+        <strong>სტატუსი:</strong>
+        {% if current_loan %}
+            <span class="badge badge-borrowed">გატანილია</span>
+        {% else %}
+            <span class="badge badge-available">ხელმისაწვდომი</span>
+        {% endif %}
+    </p>
+</div>
+
+{% if book.tags.all %}
+    <div class="mb-20">
+        <strong>თეგები:</strong>
+        {% for t in book.tags.all %}
+            <span class="tag">{{ t.name }}</span>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="mb-20">
+    <a href="{% url 'edit_book' book.id %}" class="btn btn-primary">რედაქტირება</a>
+</div>
+
+<hr>
+
+{% if current_loan %}
+    <h3>გატანილია</h3>
+    <div class="book-card">
+        <p><strong>სტუდენტი:</strong> {{ current_loan.student.full_name }}</p>
+        <p><strong>გატანის თარიღი:</strong> {{ current_loan.borrowed_at|date:"d M Y, H:i" }}</p>
+
+        <form method="post" action="{% url 'library_return_loan' current_loan.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">დაბრუნება</button>
+        </form>
+    </div>
+{% else %}
+    <h3>წიგნის გატანა</h3>
+    <form method="post" action="{% url 'library_borrow_book' book.id %}" class="book-card">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ borrow_form.student.id_for_label }}">აირჩიე სტუდენტი:</label>
+            {{ borrow_form.student }}
+        </div>
+        <button type="submit" class="btn btn-primary">გატანა</button>
+    </form>
+{% endif %}
+<hr>
+
+{# --- СЕКЦИЯ КОММЕНТАРИЕВ --- #}
+<h3>კომენტარები ({{ book.comments.count }})</h3>
+
+<div class="comments-section mb-20">
+    {% for comment in book.comments.all %}
+        <div class="book-card" style="margin-bottom: 15px; padding: 10px;">
+            <p><strong>{{ comment.user.username }}</strong> <small class="text-muted">({{ comment.created_at|date:"d M Y, H:i" }})</small></p>
+            <p>{{ comment.text }}</p>
+
+            {# Кнопки Редактировать/Удалить показываем только автору коммента или админу #}
+            {% if request.user == comment.user or request.user.is_superuser %}
+                <div style="margin-top: 10px;">
+                    <a href="{% url 'edit_comment' comment.id %}" class="btn btn-primary btn-sm" style="padding: 5px 10px; font-size: 12px;">რედაქტირება</a>
+                    <a href="{% url 'delete_comment' comment.id %}" class="btn btn-danger btn-sm" style="padding: 5px 10px; font-size: 12px; background-color: #dc3545; color: white;">წაშლა</a>
+                </div>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>კომენტარები ჯერ არ არის. იყავი პირველი!</p>
+    {% endfor %}
+</div>
+
+{# Форма добавления комментария (только для авторизованных) #}
+{% if user.is_authenticated %}
+    <div class="book-card">
+        <h4>დატოვე კომენტარი</h4>
+        <form method="post" action="{% url 'add_comment' book.id %}">
+            {% csrf_token %}
+            <div class="form-group">
+                {{ comment_form.text }}
+            </div>
+            <button type="submit" class="btn btn-success">გაგზავნა</button>
+        </form>
+    </div>
+{% else %}
+    <p><a href="{% url 'login' %}">გაიარეთ ავტორიზაცია</a> კომენტარის დასატოვებლად.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}კომენტარის რედაქტირება{% endblock %}
+
+{% block content %}
+<h1>კომენტარის რედაქტირება</h1>
+
+<form method="post" class="book-card">
+    {% csrf_token %}
+
+    <div class="form-group">
+        <label for="{{ form.text.id_for_label }}">{{ form.text.label }}</label>
+        {{ form.text }}
+        {{ form.text.errors }}
+    </div>
+
+    <button type="submit" class="btn btn-success">შენახვა</button>
+    {# Возвращаемся на страницу книги #}
+    <a href="{% url 'book_detail' comment.book.id %}" class="btn btn-primary">გაუქმება</a> 
+</form>
+{% endblock %}
